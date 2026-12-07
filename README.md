@@ -15,7 +15,9 @@ Hypothetical assets and data throughout. Nothing here describes a real program.
 
 ## Run the prototype
 
-Open `prototype/index.html` through any static file server (a plain `file://` open blocks the wasm module; the page then falls back to the JavaScript engine):
+Live copy on GitHub Pages: https://eric-zhang16.github.io/oncology-portfolio-cdp/
+
+Locally, serve the folder with any static file server (a plain `file://` open blocks the wasm module; the page then falls back to the JavaScript engine):
 
 ```powershell
 cd prototype
