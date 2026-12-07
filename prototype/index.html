@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oncology Portfolio CDP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Working tool for a cross-functional portfolio team: summary strip, map, timeline, ledger, decision workbench.
+     Asset identity by hue (validated 4-slot categorical), PoS by a one-hue blue ramp, deltas by success/critical ink. */
+  color-scheme: light;
+  --bg: #f4f6f8; --surface: #ffffff; --surface-2: #eef1f4;
+  --ink: #191919; --ink-2: #5f6670; --line: #dfe3e8; --line-2: #c2c7cd;
+  --accent: #1b64be; --accent-ink: #ffffff;
+  --pd1: #257de0; --adc: #f47230; --bisp: #00b894; --vax: #6a4ce2;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --up: #006c10; --down: #dc3c3d;
+  --grid: #e7e7e7; --axis: #c2c2c2;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 6px; --shadow: 0 8px 30px rgba(11,11,11,0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b0b0b; --surface: #191919; --surface-2: #222426;
+    --ink: #efefef; --ink-2: #9c9c9c; --line: #303030; --line-2: #474747;
+    --accent: #338ced; --accent-ink: #0b0b0b;
+    --pd1: #338ced; --adc: #e76624; --bisp: #00a888; --vax: #9887ef;
+    --up: #53c556; --down: #eb6263; --grid: #303030; --axis: #474747;
+    --shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --surface: #191919; --surface-2: #222426;
+  --ink: #efefef; --ink-2: #9c9c9c; --line: #303030; --line-2: #474747;
+  --accent: #338ced; --accent-ink: #0b0b0b;
+  --pd1: #338ced; --adc: #e76624; --bisp: #00a888; --vax: #9887ef;
+  --up: #53c556; --down: #eb6263; --grid: #303030; --axis: #474747;
+  --shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 600; }
+h1 { font-size: 18px; } h2 { font-size: 15px; } h3 { font-size: 13px; color: var(--ink-2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-2); }
+.small { font-size: 12px; }
+
+header { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.hwrap { display: flex; align-items: center; gap: 20px; padding: 10px 20px; flex-wrap: wrap; }
+.brand { display: flex; flex-direction: column; }
+.brand .sub { font-size: 12px; color: var(--ink-2); }
+nav { display: flex; gap: 4px; }
+nav a { text-decoration: none; color: var(--ink-2); padding: 7px 12px; border-radius: var(--radius); font-weight: 500; }
+nav a.active { background: var(--surface-2); color: var(--ink); }
+.hstatus { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--ink-2); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: var(--surface-2); color: var(--ink); white-space: nowrap; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pill.engine { opacity: 0.85; }
+.pill.pending { background: color-mix(in srgb, var(--warn) 22%, var(--surface)); }
+.pill.accepted { background: color-mix(in srgb, var(--good) 18%, var(--surface)); }
+.pill.approved { background: color-mix(in srgb, var(--good) 18%, var(--surface)); }
+
+main { padding: 18px 20px 60px; max-width: 1400px; margin: 0 auto; }
+.view { display: none; } .view.active { display: block; }
+.grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.kpi .label { font-size: 12px; color: var(--ink-2); }
+.kpi .val { font-size: 26px; font-weight: 600; margin-top: 2px; }
+.kpi .delta { font-size: 12px; margin-top: 2px; }
+.up { color: var(--up); } .down { color: var(--down); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.card + .card { margin-top: 14px; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.two { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+
+/* portfolio map */
+.map-scroll { overflow-x: auto; }
+.map { display: grid; gap: 6px; min-width: 980px; }
+.map .colhead { font-size: 12px; color: var(--ink-2); padding: 2px 6px; align-self: end; }
+.map .rowhead { display: flex; align-items: center; gap: 8px; padding-right: 10px; font-weight: 500; }
+.swatch { width: 10px; height: 22px; border-radius: 3px; flex: none; }
+.tile { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 9px; min-height: 86px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; text-align: left; background: var(--surface); color: var(--ink); position: relative; transition: transform .08s ease; }
+.tile:hover { transform: translateY(-1px); border-color: var(--line-2); }
+.tile.empty { border-style: dashed; cursor: default; background: transparent; }
+.tile.empty:hover { transform: none; }
+.tile .t-name { font-size: 12px; line-height: 1.25; font-weight: 500; }
+.tile .t-pos { font-size: 22px; font-weight: 600; line-height: 1; }
+.tile .t-foot { font-size: 11px; display: flex; justify-content: space-between; align-items: center; gap: 6px; opacity: .9; }
+.tile .t-change { position: absolute; top: 6px; right: 6px; font-size: 10.5px; font-weight: 600; padding: 1px 5px; border-radius: 3px; background: var(--surface); }
+.tile.light-text { color: #ffffff; }
+.tile.light-text .t-change { color: var(--ink); }
+.legend-ramp { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink-2); }
+.legend-ramp .ramp { display: flex; }
+.legend-ramp .ramp i { width: 14px; height: 10px; display: block; }
+
+/* timeline */
+.tl-wrap { overflow-x: auto; }
+svg text { font-family: var(--font-body); fill: var(--ink-2); font-size: 11px; }
+svg .num { font-family: var(--font-num); }
+.bar { opacity: .95; }
+.band { opacity: .25; }
+
+/* alerts */
+.alert { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.alert:first-of-type { border-top: 0; padding-top: 0; }
+.alert .ic { width: 14px; height: 14px; border-radius: 3px; margin-top: 3px; }
+.alert .ic.good { background: var(--good); } .alert .ic.warn { background: var(--warn); } .alert .ic.crit { background: var(--crit); } .alert .ic.info { background: var(--accent); }
+.alert .title { font-weight: 500; }
+.alert .why { font-size: 12.5px; color: var(--ink-2); }
+.alert a { color: var(--accent); }
+
+/* drawer */
+.drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(460px, 100%); background: var(--surface); border-left: 1px solid var(--line); box-shadow: var(--shadow); transform: translateX(105%); transition: transform .18s ease; z-index: 20; overflow-y: auto; padding: 18px 20px 40px; }
+.drawer.open { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) { .drawer, .tile { transition: none; } }
+.drawer .close { position: absolute; top: 10px; right: 12px; border: 0; background: var(--surface-2); border-radius: var(--radius); padding: 4px 9px; color: var(--ink); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 12px 0; }
+.facts div { font-size: 12.5px; color: var(--ink-2); }
+.facts div b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; }
+.dep { font-size: 12.5px; padding: 6px 0; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: baseline; }
+.dep .k { color: var(--ink-2); min-width: 90px; }
+.ladder { display: grid; grid-template-columns: 1fr 120px 52px; gap: 4px 10px; align-items: center; font-size: 12.5px; }
+.ladder .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ladder .track { height: 10px; background: var(--surface-2); border-radius: 3px; position: relative; }
+.ladder .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px 2px 2px 3px; }
+.ladder .d { text-align: right; }
+
+/* evidence */
+.ev-list { display: flex; flex-direction: column; gap: 10px; }
+.ev { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; background: var(--surface); }
+.ev.pending { border-left: 4px solid var(--warn); }
+.ev.accepted { border-left: 4px solid var(--good); }
+.ev .ev-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.ev .ev-title { font-weight: 500; }
+.ev .ev-meta { font-size: 12px; color: var(--ink-2); }
+.ev ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); }
+.btn { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: var(--radius); padding: 5px 10px; font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.diff-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12.5px; align-items: center; }
+.diff-row.head { border-top: 0; color: var(--ink-2); font-size: 11.5px; }
+form.add { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+form.add label { font-size: 12px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+form.add input, form.add select, .inputs input[type=number] { font: inherit; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+form.add .full { grid-column: 1 / -1; }
+
+/* decision */
+.dec { display: grid; grid-template-columns: 300px 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .dec { grid-template-columns: 1fr; } }
+.inputs label { display: grid; grid-template-columns: 1fr 64px; gap: 6px 10px; align-items: center; font-size: 12.5px; padding: 8px 0; border-top: 1px solid var(--line); }
+.inputs label:first-of-type { border-top: 0; }
+.inputs label span.v { text-align: right; font-weight: 600; }
+.inputs input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; color: var(--ink-2); font-weight: 500; }
+td.r, th.r { text-align: right; }
+tr.best td { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.note { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
+.tooltip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); padding: 6px 9px; border-radius: 4px; font-size: 12px; z-index: 50; display: none; max-width: 280px; line-height: 1.35; }
+.flash { animation: flash 1.2s ease; }
+@keyframes flash { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 60%, transparent); } to { box-shadow: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <h1>Oncology Portfolio CDP</h1>
+      <span class="sub">Living development plan, prototype with hypothetical data. As of 6 Dec 2026.</span>
+    </div>
+    <nav>
+      <a href="#portfolio" data-view="portfolio">Portfolio</a>
+      <a href="#evidence" data-view="evidence">Evidence</a>
+      <a href="#decision" data-view="decision">Decision workbench</a>
+    </nav>
+    <div class="hstatus">
+      <span id="hs-accepted" class="pill accepted"></span>
+      <span id="hs-pending" class="pill pending"></span>
+      <span id="hs-engine" class="pill engine" title="Quantitative engine running the numbers on this page"></span>
+      <button class="btn" id="btn-reset" type="button">Reset to baseline</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="view-portfolio" class="view">
+    <div class="grid-kpi" id="kpis"></div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Portfolio map</h2><div class="muted small">Tiles show probability of pivotal success (assurance) from the current posterior. Click a tile for its evidence trail and dependencies.</div></div>
+        <div class="legend-ramp"><span>PoS 30%</span><span class="ramp" id="ramp-legend"></span><span>90%</span></div>
+      </div>
+      <div class="map-scroll"><div class="map" id="map"></div></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <div class="card-head"><div><h2>Timeline</h2><div class="muted small">Bar: pivotal start to expected readout. Band: readout range if accrual runs 25% faster or 20% slower. Diamond: expected approval.</div></div></div>
+        <div class="tl-wrap" id="timeline"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Alerts and opportunities</h2></div>
+        <div id="alerts"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-evidence" class="view">
+    <div class="two">
+      <div class="card">
+        <div class="card-head"><div><h2>Evidence ledger</h2><div class="muted small">Append-only. Accepting an item re-runs the posterior for every program it touches, directly or by borrowing.</div></div></div>
+        <div class="ev-list" id="ledger"></div>
+      </div>
+      <div>
+        <div class="card" id="diff-card">
+          <div class="card-head"><h2>What changed</h2></div>
+          <div id="diff"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Add evidence</h2><div class="muted small">Enter a treatment-effect estimate; it is applied as a likelihood term on the log hazard ratio.</div></div></div>
+          <form class="add" id="add-form">
+            <label class="full">Source<input id="f-source" type="text" value="Internal interim analysis" required></label>
+            <label>Program<select id="f-program"></select></label>
+            <label>Applicability weight a0<input id="f-a0" type="number" min="0.05" max="1" step="0.05" value="1"></label>
+            <label>Observed hazard ratio<input id="f-hr" type="number" min="0.2" max="2" step="0.01" value="0.70"></label>
+            <label>Events<input id="f-ev" type="number" min="5" max="2000" step="1" value="120"></label>
+            <div class="full"><button class="btn primary" type="submit">Add and accept</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-decision" class="view">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>ADC in 2L+ TNBC: Phase 3 population strategy</h2>
+        <div class="muted small">Randomized Phase 2 showed PFS HR 0.60 (80 events) in biomarker-high and 0.92 (70 events) in biomarker-low patients, prevalence 45%. The interaction prior below is the governed assumption that drives this decision; the regulatory probability for the all-comers label comes from the ledger.</div></div>
+      </div>
+    </div>
+    <div class="dec">
+      <div class="card inputs" id="dec-inputs"></div>
+      <div>
+        <div class="card">
+          <div class="card-head"><h2>Strategy comparison</h2><span class="muted small" id="dec-post"></span></div>
+          <div style="overflow-x:auto"><table id="dec-table"></table></div>
+          <div class="note">Value is an illustrative risk-adjusted figure: PoS × P(approval) × addressable share × 1000, discounted at 10% per year to readout. Screened counts assume one eligible screened patient per randomized patient in all-comers.</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Risk-adjusted value by strategy</h2></div>
+          <div id="dec-chart"></div>
+        </div>
+        <div class="two" style="grid-template-columns:1fr 1fr">
+          <div class="card">
+            <div class="card-head"><h2>Start now or wait?</h2></div>
+            <div id="dec-voi"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Sensitivity to interaction prior</h2></div>
+            <div id="dec-sens"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="close" id="drawer-close" type="button" aria-label="Close">Close</button>
+  <div id="drawer-body"></div>
+</aside>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  "use strict";
+  const E = Object.assign({ label: "JavaScript engine" }, window.Engine);
+  window.__cdpUseEngine = function (impl, label) { Object.assign(E, impl); E.label = label; };
+  const BASE = new Date(2026, 11, 6);
+  const ASSETS = [
+    { id: "PD1", name: "Anti-PD-1 antibody", color: "var(--pd1)" },
+    { id: "ADC", name: "ADC (target X)", color: "var(--adc)" },
+    { id: "BISP", name: "VEGF/PD-1 bispecific", color: "var(--bisp)" },
+    { id: "VAX", name: "Cancer vaccine", color: "var(--vax)" }
+  ];
+  const COLS = ["Melanoma 1L", "Adjuvant melanoma", "NSCLC 1L", "NSCLC 2L+", "Adjuvant NSCLC", "TNBC 2L+", "RCC 1L"];
+  const PORTFOLIO = { programs: [
+    { id: "PD1-MEL", asset: "PD1", col: "Melanoma 1L", name: "Monotherapy", status: "approved", phase: "Approved", peak: 900 },
+    { id: "PD1-NSCLC", asset: "PD1", col: "NSCLC 1L", name: "PD-L1 ≥ 50%", status: "approved", phase: "Approved", peak: 1500 },
+    { id: "ADC-TNBC", asset: "ADC", col: "TNBC 2L+", name: "Monotherapy vs chemo", status: "active", phase: "Ph3 decision", endpoint: "PFS",
+      prior: { m: Math.log(0.85), s: 0.35 }, design: { hrAlt: 0.75, alpha: 0.025, power: 0.9, eventFraction: 0.7 },
+      ops: { startMonth: 3, acc: 60, medCtrl: 12, fuMin: 6, review: 12 }, pApprovalGivenPositive: 0.90, peak: 1200,
+      deps: [{ kind: "decision", text: "Population strategy (all-comers vs biomarker-high), see Decision workbench" }], decision: true },
+    { id: "ADC-NSCLC", asset: "ADC", col: "NSCLC 2L+", name: "Monotherapy vs docetaxel", status: "active", phase: "Ph2 ongoing", endpoint: "PFS",
+      prior: { m: Math.log(0.90), s: 0.35 }, borrow: [{ from: "ADC-TNBC", tau: 0.25 }], design: { hrAlt: 0.75, alpha: 0.025, power: 0.9, eventFraction: 0.7 },
+      ops: { startMonth: 9, acc: 40, medCtrl: 6, fuMin: 6, review: 12 }, pApprovalGivenPositive: 0.85, peak: 1800,
+      deps: [{ kind: "readout", text: "Ph2 readout expected Jun 2027 gates Ph3 start" }, { kind: "biomarker", text: "Borrows effect from ADC TNBC (τ = 0.25)" }] },
+    { id: "ADC-BISP-NSCLC", asset: "ADC", col: "NSCLC 1L", name: "ADC + bispecific combination", status: "active", phase: "Ph1b/2 planned", endpoint: "PFS",
+      prior: { m: Math.log(0.85), s: 0.40 }, borrow: [{ from: "ADC-NSCLC", tau: 0.30 }, { from: "BISP-NSCLC", tau: 0.30 }], design: { hrAlt: 0.70, alpha: 0.025, power: 0.9, eventFraction: 0.7 },
+      ops: { startMonth: 18, acc: 40, medCtrl: 9, fuMin: 6, review: 12 }, pApprovalGivenPositive: 0.80, peak: 2000,
+      deps: [{ kind: "dose", text: "Bispecific dose from NSCLC 1L dose-optimization readout (Jun 2027)" }, { kind: "biomarker", text: "ADC target biomarker strategy from TNBC decision" }, { kind: "backbone", text: "Borrows from ADC NSCLC 2L+ and bispecific NSCLC 1L (τ = 0.30)" }] },
+    { id: "BISP-NSCLC", asset: "BISP", col: "NSCLC 1L", name: "+ chemo vs pembrolizumab + chemo", status: "active", phase: "Ph2 dose optimization", endpoint: "PFS",
+      prior: { m: Math.log(0.80), s: 0.30 }, design: { hrAlt: 0.70, alpha: 0.025, power: 0.9, eventFraction: 0.7 },
+      ops: { startMonth: 7, acc: 50, medCtrl: 8, fuMin: 6, review: 12 }, pApprovalGivenPositive: 0.85, peak: 2500,
+      deps: [{ kind: "readout", text: "Dose selection (10 vs 20 mg/kg) expected Jun 2027" }, { kind: "landscape", text: "Comparator is current SOC; a competitor bispecific readout would shift it" }] },
+    { id: "BISP-RCC", asset: "BISP", col: "RCC 1L", name: "+ TKI vs pembrolizumab + TKI", status: "active", phase: "Ph2 planned", endpoint: "PFS",
+      prior: { m: Math.log(0.90), s: 0.35 }, borrow: [{ from: "BISP-NSCLC", tau: 0.30 }], design: { hrAlt: 0.72, alpha: 0.025, power: 0.9, eventFraction: 0.7 },
+      ops: { startMonth: 14, acc: 30, medCtrl: 15, fuMin: 6, review: 12 }, pApprovalGivenPositive: 0.85, peak: 1000,
+      deps: [{ kind: "dose", text: "Dose carried over from NSCLC 1L selection" }, { kind: "biomarker", text: "Borrows effect from bispecific NSCLC 1L (τ = 0.30)" }] },
+    { id: "VAX-MEL", asset: "VAX", col: "Adjuvant melanoma", name: "+ anti-PD-1 vs anti-PD-1", status: "active", phase: "Ph2 ongoing", endpoint: "RFS",
+      prior: { m: Math.log(0.85), s: 0.35 }, design: { hrAlt: 0.70, alpha: 0.025, power: 0.9, eventFraction: 0.6 },
+      ops: { startMonth: 10, acc: 45, medCtrl: 36, fuMin: 12, review: 12 }, pApprovalGivenPositive: 0.85, peak: 1400,
+      deps: [{ kind: "backbone", text: "Anti-PD-1 backbone (approved, melanoma)" }, { kind: "readout", text: "Ph2 RFS interim Apr 2027 gates Ph3" }] },
+    { id: "VAX-NSCLC", asset: "VAX", col: "Adjuvant NSCLC", name: "+ anti-PD-1 vs anti-PD-1", status: "active", phase: "Planned", endpoint: "DFS",
+      prior: { m: Math.log(0.90), s: 0.40 }, borrow: [{ from: "VAX-MEL", tau: 0.35 }], design: { hrAlt: 0.72, alpha: 0.025, power: 0.9, eventFraction: 0.6 },
+      ops: { startMonth: 20, acc: 40, medCtrl: 30, fuMin: 12, review: 12 }, pApprovalGivenPositive: 0.80, peak: 1600,
+      deps: [{ kind: "readout", text: "Gated by adjuvant melanoma Ph2 readout" }, { kind: "biomarker", text: "Borrows effect from adjuvant melanoma (τ = 0.35)" }] }
+  ] };
+  const PROG = {}; PORTFOLIO.programs.forEach(function (p) { PROG[p.id] = p; });
+  const pname = function (id) { const p = PROG[id]; return ASSETS.find(function (a) { return a.id === p.asset; }).name.split(" ")[0] + " · " + p.col; };
+
+  const LEDGER0 = [
+    { id: "E1", date: "2026-03-14", status: "accepted", source: "Internal CSR", title: "ADC TNBC randomized Phase 2 readout", short: "Ph2 TNBC readout (HR 0.75, 150 events)",
+      effects: [{ target: "ADC-TNBC", kind: "effect", est: Math.log(0.75), se: Math.sqrt(4 / 150), note: "All-comers PFS HR 0.75, 150 events; subgroups 0.60 (high) / 0.92 (low)" }] },
+    { id: "E2", date: "2026-05-30", status: "accepted", source: "ASCO 2026 abstract", title: "Competitor same-target ADC: positive Phase 3 in 2L+ TNBC", short: "Competitor ADC Ph3 (HR 0.68, a0 = 0.3)",
+      effects: [{ target: "ADC-TNBC", kind: "effect", est: Math.log(0.68), se: 0.11, a0: 0.3, note: "Class-level evidence, power-prior weight 0.3 (different payload)" }] },
+    { id: "E3", date: "2026-09-08", status: "accepted", source: "Internal Ph1b expansion", title: "Bispecific Ph1b: ORR 48% in 1L NSCLC (expected 35%)", short: "Ph1b ORR surrogate",
+      effects: [{ target: "BISP-NSCLC", kind: "effect", est: -0.20, se: 0.25, note: "Surrogate-mapped to PFS log-HR with wide uncertainty" }] },
+    { id: "E4", date: "2026-10-20", status: "accepted", source: "IDMC letter", title: "Vaccine adjuvant melanoma Ph2 interim: no futility, ctDNA clearance 2x control", short: "Ph2 interim, ctDNA surrogate",
+      effects: [{ target: "VAX-MEL", kind: "effect", est: -0.15, se: 0.30, note: "Surrogate-mapped; IDMC-released summary only" }] },
+    { id: "P1", date: "2026-12-02", status: "pending", source: "Press release", title: "Competitor VEGF/PD-1 bispecific: positive Phase 3 in 1L NSCLC, PFS HR 0.52 vs pembrolizumab", short: "Competitor bispecific Ph3 (HR 0.52)",
+      effects: [{ target: "BISP-NSCLC", kind: "effect", est: Math.log(0.52), se: 0.12, a0: 0.1, note: "Class validation of the mechanism, weight 0.1" },
+                { target: "BISP-NSCLC", kind: "shift", delta: 0.18, note: "Comparator will shift to the new SOC; our effect against it shrinks" },
+                { target: "BISP-NSCLC", kind: "control", medCtrl: 11.5, note: "Control-arm median PFS rises from 8 to 11.5 months; more time to events" }] },
+    { id: "P2", date: "2026-12-04", status: "pending", source: "CTMS enrollment report", title: "ADC NSCLC Ph2 enrolling at 15/month vs 25 planned (competing trials at sites)", short: "Enrollment shortfall",
+      effects: [{ target: "ADC-NSCLC", kind: "start", startMonth: 12, note: "Ph2 readout and Ph3 start slip 3 months" },
+                { target: "ADC-NSCLC", kind: "accrual", acc: 28, note: "Ph3 accrual assumption lowered from 40 to 28/month" }] },
+    { id: "P3", date: "2026-12-05", status: "pending", source: "FDA Type B meeting minutes", title: "FDA: all-comers label for ADC TNBC will need evidence of benefit in biomarker-low patients", short: "FDA feedback on all-comers label",
+      effects: [{ target: "ADC-TNBC", kind: "regulatory", pApproval: 0.75, note: "P(approval | positive all-comers trial) lowered from 0.90 to 0.75" }] }
+  ];
+
+  let ledger, baseline, current, lastDiff = null, lastAccepted = null, decisionOverrides = {};
+  const $ = function (s) { return document.querySelector(s); };
+  const fmtPct = function (x) { return (x * 100).toFixed(0) + "%"; };
+  const fmtMonth = function (m) { const d = new Date(BASE.getFullYear(), BASE.getMonth() + Math.round(m), 1); return d.toLocaleString("en", { month: "short", year: "numeric" }); };
+  const fmtDate = function (s) { const d = new Date(s + "T00:00:00"); return d.toLocaleString("en", { day: "numeric", month: "short", year: "numeric" }); };
+  const sgn = function (x, digits, suffix) { const v = x.toFixed(digits); return (x > 0 ? "+" : "") + v + (suffix || ""); };
+  const RAMP = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#2370cd", "#1b64be", "#1757ac", "#0f4a96"];
+  const posIdx = function (pos) { return Math.max(0, Math.min(11, Math.floor((pos - 0.3) / 0.6 * 12))); };
+  const assetColor = function (id) { return ASSETS.find(function (a) { return a.id === id; }).color; };
+
+  function recompute() { current = E.computeState(PORTFOLIO, ledger, { seed: 11, nsim: 4000 }); }
+  function init() {
+    ledger = JSON.parse(JSON.stringify(LEDGER0));
+    recompute(); baseline = current; lastDiff = null; lastAccepted = null; decisionOverrides = {};
+    renderAll();
+  }
+
+  /* ---------- header and KPIs ---------- */
+  function renderHeader() {
+    const acc = ledger.filter(function (i) { return i.status === "accepted"; }).length, pen = ledger.length - acc;
+    $("#hs-accepted").innerHTML = '<span class="dot" style="color:var(--good)"></span>' + acc + " evidence items accepted";
+    $("#hs-pending").innerHTML = '<span class="dot" style="color:var(--warn)"></span>' + pen + " pending review";
+    $("#hs-engine").innerHTML = '<span class="dot" style="color:var(--pd1)"></span>' + E.label;
+  }
+  function renderKpis() {
+    const p = current.portfolio, b = baseline.portfolio;
+    const pen = ledger.filter(function (i) { return i.status === "pending"; }).length;
+    const k = [
+      { label: "Expected new approvals", val: p.expectedNewApprovals.toFixed(2), d: p.expectedNewApprovals - b.expectedNewApprovals, dd: 2, sub: "of 7 active programs" },
+      { label: "P(at least 2 new approvals)", val: fmtPct(p.pAtLeast[2 + p.approvedNow]), d: p.pAtLeast[2 + p.approvedNow] - b.pAtLeast[2 + b.approvedNow], dd: 0, pct: true },
+      { label: "Risk-adjusted value, $M (illustrative)", val: Math.round(p.value).toLocaleString(), d: p.value - b.value, dd: 0 },
+      { label: "Evidence awaiting review", val: String(pen), sub: pen ? "Open the Evidence tab to accept or reject" : "Ledger is current", noDelta: true }
+    ];
+    $("#kpis").innerHTML = k.map(function (x) {
+      let delta = "";
+      if (!x.noDelta) {
+        const dv = x.pct ? x.d * 100 : x.d;
+        delta = Math.abs(dv) < (x.pct ? 0.5 : (x.dd === 0 ? 0.5 : 0.005)) ? '<div class="delta muted">no change vs baseline</div>'
+          : '<div class="delta ' + (x.d > 0 ? "up" : "down") + '">' + sgn(dv, x.dd, x.pct ? " pts" : "") + " vs baseline</div>";
+      } else delta = '<div class="delta muted">' + x.sub + "</div>";
+      return '<div class="kpi"><div class="label">' + x.label + '</div><div class="val num">' + x.val + "</div>" + delta + (x.sub && !x.noDelta ? '<div class="delta muted">' + x.sub + "</div>" : "") + "</div>";
+    }).join("");
+  }
+
+  /* ---------- portfolio map ---------- */
+  function renderMap() {
+    const map = $("#map");
+    map.style.gridTemplateColumns = "170px repeat(" + COLS.length + ", minmax(118px, 1fr))";
+    let h = '<div></div>' + COLS.map(function (c) { return '<div class="colhead">' + c + "</div>"; }).join("");
+    ASSETS.forEach(function (a) {
+      h += '<div class="rowhead"><span class="swatch" style="background:' + a.color + '"></span><span>' + a.name + "</span></div>";
+      COLS.forEach(function (c) {
+        const ps = PORTFOLIO.programs.filter(function (p) { return p.asset === a.id && p.col === c; });
+        if (!ps.length) { h += '<div class="tile empty" aria-hidden="true"></div>'; return; }
+        const p = ps[0], s = current.programs[p.id];
+        if (p.status === "approved") {
+          h += '<button class="tile" type="button" data-prog="' + p.id + '"><div class="t-name">' + p.name + '</div><div class="t-pos">✓</div><div class="t-foot"><span class="pill approved">Approved</span></div></button>';
+        } else {
+          const idx = posIdx(s.pos), light = idx >= 6;
+          const b = baseline.programs[p.id]; const d = s.pos - b.pos;
+          const chg = Math.abs(d) >= 0.005 ? '<span class="t-change ' + (d > 0 ? "up" : "down") + '">' + sgn(d * 100, 0, " pts") + "</span>" : "";
+          h += '<button class="tile' + (light ? " light-text" : "") + '" type="button" data-prog="' + p.id + '" style="background:' + RAMP[idx] + ';border-color:' + RAMP[idx] + '">' + chg +
+            '<div class="t-name">' + p.name + '</div><div class="t-pos num">' + fmtPct(s.pos) + '</div><div class="t-foot"><span>' + p.phase + '</span><span class="num">' + fmtMonth(s.readout) + "</span></div></button>";
+        }
+      });
+    });
+    map.innerHTML = h;
+    map.querySelectorAll(".tile[data-prog]").forEach(function (t) {
+      t.addEventListener("click", function () { openProgram(t.dataset.prog); });
+      t.addEventListener("mousemove", function (ev) {
+        const p = PROG[t.dataset.prog], s = current.programs[p.id];
+        if (p.status === "approved") return showTip(ev, "<b>" + pname(p.id) + "</b><br>Approved; backbone for combinations");
+        showTip(ev, "<b>" + pname(p.id) + "</b><br>PoS " + fmtPct(s.pos) + " · P(approval) " + fmtPct(s.pAppr) + "<br>Posterior HR " + Math.exp(s.post.m).toFixed(2) + " (90% CrI " + Math.exp(s.post.m - 1.645 * s.post.s).toFixed(2) + "–" + Math.exp(s.post.m + 1.645 * s.post.s).toFixed(2) + ")<br>Readout " + fmtMonth(s.readout) + " · Approval " + fmtMonth(s.approval));
+      });
+      t.addEventListener("mouseleave", hideTip);
+    });
+    $("#ramp-legend").innerHTML = RAMP.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("");
+  }
+
+  /* ---------- timeline ---------- */
+  function renderTimeline() {
+    const progs = PORTFOLIO.programs.filter(function (p) { return p.status !== "approved"; });
+    const W = 820, L = 190, R = 20, rowH = 30, top = 26, H = top + rowH * progs.length + 10, months = 84;
+    const x = function (m) { return L + (W - L - R) * m / months; };
+    let s = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Timeline of pivotal studies">';
+    for (let m = 0; m <= months; m += 12) {
+      s += '<line x1="' + x(m) + '" y1="' + (top - 6) + '" x2="' + x(m) + '" y2="' + (H - 8) + '" stroke="var(--grid)"/>';
+      s += '<text x="' + x(m) + '" y="' + (top - 10) + '" text-anchor="middle" class="num">' + (BASE.getFullYear() + m / 12) + "</text>";
+    }
+    s += '<line x1="' + x(0) + '" y1="' + (top - 6) + '" x2="' + x(0) + '" y2="' + (H - 8) + '" stroke="var(--axis)" stroke-dasharray="3 3"/>';
+    s += '<text x="' + (x(0) + 4) + '" y="' + (H - 2) + '">today</text>';
+    progs.forEach(function (p, i) {
+      const st = current.programs[p.id], y = top + rowH * i + 6, col = assetColor(p.asset);
+      const o = st.ops, hr = Math.exp(st.post.m);
+      const fast = o.startMonth + E.readoutMonths(st.D, st.n, o.acc * 1.25, o.medCtrl, hr, o.fuMin);
+      const slow = o.startMonth + E.readoutMonths(st.D, st.n, o.acc * 0.8, o.medCtrl, hr, o.fuMin);
+      const b = baseline.programs[p.id];
+      s += '<text x="' + (L - 8) + '" y="' + (y + 13) + '" text-anchor="end" style="fill:var(--ink)">' + pname(p.id) + "</text>";
+      s += '<rect class="band" x="' + x(Math.min(fast, months)) + '" y="' + (y + 2) + '" width="' + Math.max(0, x(Math.min(slow, months)) - x(Math.min(fast, months))) + '" height="14" fill="' + col + '"/>';
+      s += '<rect class="bar" data-prog="' + p.id + '" x="' + x(o.startMonth) + '" y="' + (y + 4) + '" width="' + Math.max(2, x(Math.min(st.readout, months)) - x(o.startMonth)) + '" height="10" rx="2" fill="' + col + '"/>';
+      if (Math.abs(st.readout - b.readout) > 0.5) s += '<line x1="' + x(Math.min(b.readout, months)) + '" y1="' + (y + 1) + '" x2="' + x(Math.min(b.readout, months)) + '" y2="' + (y + 17) + '" stroke="var(--ink-2)" stroke-width="1.5"/>';
+      if (st.approval <= months) s += '<path d="M' + x(st.approval) + " " + (y + 3) + " l6 6 l-6 6 l-6 -6 z\" fill=\"" + col + '" stroke="var(--surface)" stroke-width="1.5"/>';
+      s += '<text x="' + (x(Math.min(st.readout, months)) + 4) + '" y="' + (y + 13) + '" class="num" style="font-size:10.5px">' + fmtPct(st.pos) + "</text>";
+    });
+    s += "</svg>";
+    $("#timeline").innerHTML = s;
+    $("#timeline").querySelectorAll("rect.bar").forEach(function (r) {
+      r.addEventListener("mousemove", function (ev) {
+        const p = PROG[r.dataset.prog], st = current.programs[p.id], b = baseline.programs[p.id];
+        showTip(ev, "<b>" + pname(p.id) + "</b><br>Start " + fmtMonth(st.ops.startMonth) + " · Readout " + fmtMonth(st.readout) + (Math.abs(st.readout - b.readout) > 0.5 ? " (baseline " + fmtMonth(b.readout) + ")" : "") + "<br>" + st.D + " events, " + st.n + " patients, accrual " + st.ops.acc + "/month");
+      });
+      r.addEventListener("mouseleave", hideTip);
+      r.style.cursor = "pointer";
+      r.addEventListener("click", function () { openProgram(r.dataset.prog); });
+    });
+  }
+
+  /* ---------- alerts ---------- */
+  function renderAlerts() {
+    const out = [];
+    const pen = ledger.filter(function (i) { return i.status === "pending"; });
+    if (pen.length) out.push({ lvl: "warn", title: pen.length + " evidence items await review", why: pen.map(function (i) { return i.short; }).join("; ") + '. <a href="#evidence">Review in the ledger</a>.' });
+    PORTFOLIO.programs.forEach(function (p) {
+      if (p.status === "approved") return;
+      const s = current.programs[p.id], b = baseline.programs[p.id];
+      if (s.pos - b.pos <= -0.05) out.push({ lvl: "crit", title: pname(p.id) + ": PoS fell " + sgn((s.pos - b.pos) * 100, 0, " pts"), why: "Now " + fmtPct(s.pos) + ". Review the design assumptions and whether the comparator or control-arm expectations in the protocol still hold." });
+      if (s.pos - b.pos >= 0.05) out.push({ lvl: "good", title: pname(p.id) + ": PoS rose " + sgn((s.pos - b.pos) * 100, 0, " pts"), why: "Now " + fmtPct(s.pos) + ". Check whether a smaller pivotal trial or an earlier interim is justified." });
+      if (s.readout - b.readout >= 2) out.push({ lvl: "warn", title: pname(p.id) + ": readout slips " + (s.readout - b.readout).toFixed(0) + " months", why: "Expected " + fmtMonth(s.readout) + ". Options: add sites, relax eligibility, or re-sequence against programs competing for the same patients." });
+      if (s.pos < 0.5 && b.pos >= 0.5) out.push({ lvl: "crit", title: pname(p.id) + " below the 50% PoS threshold", why: "Flag for portfolio review before further investment." });
+    });
+    // dependency slack: combination start vs. bispecific dose selection
+    const combo = current.programs["ADC-BISP-NSCLC"], doseReadout = 6;
+    if (combo.ops.startMonth - doseReadout >= 9) out.push({ lvl: "info", title: "Acceleration opportunity: ADC + bispecific combination", why: "Planned start " + fmtMonth(combo.ops.startMonth) + " is gated by the bispecific dose selection due " + fmtMonth(doseReadout) + ". Up to " + (combo.ops.startMonth - doseReadout) + " months of slack; starting earlier at the leading dose is worth evaluating." });
+    // decision timing
+    const dres = runDecision(false);
+    if (dres && dres.voi) {
+      const v = dres.voi;
+      if (v.net < 0) out.push({ lvl: "info", title: "ADC TNBC Phase 3: start now rather than wait for the NSCLC readout", why: "Waiting 6 months has net value " + v.net.toFixed(0) + " (illustrative units); the readout changes the choice in " + fmtPct(v.pSwitch) + " of simulated outcomes. Best strategy now: " + dres.best.name + "." });
+      else out.push({ lvl: "info", title: "ADC TNBC Phase 3: waiting for the NSCLC readout has positive net value", why: "Net value of waiting " + sgn(v.net, 0) + "; the readout changes the choice in " + fmtPct(v.pSwitch) + " of simulated outcomes." });
+    }
+    $("#alerts").innerHTML = out.length ? out.map(function (a) { return '<div class="alert"><span class="ic ' + a.lvl + '"></span><div><div class="title">' + a.title + '</div><div class="why">' + a.why + "</div></div></div>"; }).join("") : '<div class="muted">Nothing needs attention.</div>';
+  }
+
+  /* ---------- program drawer ---------- */
+  function openProgram(id) {
+    const p = PROG[id], s = current.programs[id], b = baseline.programs[id];
+    let h = '<h3>' + ASSETS.find(function (a) { return a.id === p.asset; }).name + '</h3><h2 style="margin:4px 0 2px">' + p.col + ": " + p.name + '</h2><span class="pill">' + p.phase + "</span>";
+    if (p.status === "approved") {
+      h += '<p class="muted">Approved product. It serves as the backbone for combination programs and anchors the asset-level effect in the hierarchical model.</p>';
+    } else {
+      const ci = function (q) { return Math.exp(s.post.m + q * s.post.s).toFixed(2); };
+      h += '<div class="facts">' +
+        '<div>PoS (pivotal)<b class="num">' + fmtPct(s.pos) + (Math.abs(s.pos - b.pos) >= 0.005 ? ' <span class="small ' + (s.pos > b.pos ? "up" : "down") + '">' + sgn((s.pos - b.pos) * 100, 0, " pts") + "</span>" : "") + "</b></div>" +
+        '<div>P(approval)<b class="num">' + fmtPct(s.pAppr) + '</b></div>' +
+        '<div>Posterior ' + p.endpoint + ' HR<b class="num">' + Math.exp(s.post.m).toFixed(2) + ' <span class="small muted">90% CrI ' + ci(-1.645) + "–" + ci(1.645) + "</span></b></div>" +
+        '<div>P(approval | positive)<b class="num">' + fmtPct(s.pApprGivenPos) + "</b></div>" +
+        '<div>Pivotal design<b class="num">' + s.D + " events, " + s.n + ' pts</b><span class="small">90% power for HR ' + p.design.hrAlt + ", one-sided 2.5%</span></div>" +
+        '<div>Readout, approval<b class="num">' + fmtMonth(s.readout) + ", " + fmtMonth(s.approval) + "</b>" + (Math.abs(s.readout - b.readout) > 0.5 ? '<span class="small ' + (s.readout > b.readout ? "down" : "up") + '">' + sgn(s.readout - b.readout, 0, " months vs baseline") + "</span>" : "") + "</div>" +
+        '<div>Accrual, control median<b class="num">' + s.ops.acc + "/mo, " + s.ops.medCtrl + " mo</b></div>" +
+        '<div>Risk-adjusted value<b class="num">$' + Math.round(s.value) + "M</b></div></div>";
+      h += "<h3>Evidence trail (PoS after each item)</h3><div class=\"ladder\" style=\"margin:8px 0 14px\">";
+      s.waterfall.forEach(function (w, i) {
+        const prev = i ? s.waterfall[i - 1].pos : null;
+        h += '<div class="lab" title="' + w.label + '">' + (w.date ? '<span class="muted small num">' + w.date.slice(0, 7) + "</span> " : "") + w.label + "</div>" +
+          '<div class="track"><div class="fill" style="width:' + (w.pos * 100).toFixed(1) + '%"></div></div>' +
+          '<div class="d num">' + fmtPct(w.pos) + (prev != null && Math.abs(w.pos - prev) >= 0.005 ? ' <span class="small ' + (w.pos > prev ? "up" : "down") + '">' + sgn((w.pos - prev) * 100, 0) + "</span>" : "") + "</div>";
+      });
+      h += "</div>";
+      if (p.decision) h += '<p><a href="#decision" class="btn primary" style="text-decoration:none;display:inline-block">Open the population decision</a></p>';
+    }
+    h += "<h3>Dependencies</h3>";
+    (p.deps || [{ kind: "none", text: "No upstream dependencies recorded." }]).forEach(function (d) { h += '<div class="dep"><span class="k">' + d.kind + "</span><span>" + d.text + "</span></div>"; });
+    const downstream = PORTFOLIO.programs.filter(function (q) { return (q.borrow || []).some(function (bb) { return bb.from === id; }); });
+    if (downstream.length) { h += '<div class="dep"><span class="k">feeds</span><span>' + downstream.map(function (q) { return pname(q.id); }).join("; ") + " (borrow this program's effect)</span></div>"; }
+    $("#drawer-body").innerHTML = h;
+    $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false");
+  }
+  $("#drawer-close").addEventListener("click", function () { $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); });
+
+  /* ---------- evidence ledger ---------- */
+  function renderLedger() {
+    const items = ledger.slice().sort(function (a, b) { return a.status === b.status ? (a.date < b.date ? 1 : -1) : (a.status === "pending" ? -1 : 1); });
+    $("#ledger").innerHTML = items.map(function (it) {
+      const eff = it.effects.map(function (e) { return "<li><b>" + pname(e.target) + "</b>: " + (e.note || "") + "</li>"; }).join("");
+      const btn = it.status === "pending" ? '<button class="btn primary" type="button" data-accept="' + it.id + '">Accept</button>' : '<span class="pill accepted">Accepted</span>';
+      return '<div class="ev ' + it.status + '" id="ev-' + it.id + '"><div class="ev-head"><div><div class="ev-title">' + it.title + '</div><div class="ev-meta">' + fmtDate(it.date) + " · " + it.source + "</div></div>" + btn + "</div><ul>" + eff + "</ul></div>";
+    }).join("");
+    $("#ledger").querySelectorAll("[data-accept]").forEach(function (b) { b.addEventListener("click", function () { acceptItem(b.dataset.accept); }); });
+  }
+  function acceptItem(id) {
+    const before = current;
+    const it = ledger.find(function (i) { return i.id === id; }); if (!it) return;
+    it.status = "accepted"; recompute();
+    lastDiff = E.diffStates(before, current, PORTFOLIO); lastAccepted = it;
+    renderAll(); const card = $("#diff-card"); card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  }
+  function renderDiff() {
+    if (!lastDiff) { $("#diff").innerHTML = '<div class="muted">Accept a pending item, or add evidence, to see which programs move and by how much.</div>'; return; }
+    let h = '<div class="small muted" style="margin-bottom:8px">After accepting: <b style="color:var(--ink)">' + lastAccepted.title + "</b></div>";
+    if (!lastDiff.programs.length) h += '<div class="muted">No program-level change above the display threshold.</div>';
+    else {
+      h += '<div class="diff-row head"><span>Program</span><span>PoS</span><span>Readout</span><span>Value</span></div>';
+      lastDiff.programs.forEach(function (d) {
+        const c = function (v) { return v > 0 ? "up" : v < 0 ? "down" : "muted"; };
+        h += '<div class="diff-row"><span>' + pname(d.id) + '</span><span class="num">' + fmtPct(d.before.pos) + " → " + fmtPct(d.after.pos) + ' <span class="' + c(d.dPos) + '">' + (Math.abs(d.dPos) >= 0.005 ? sgn(d.dPos * 100, 0) : "") + "</span></span>" +
+          '<span class="num">' + (Math.abs(d.dRead) >= 0.5 ? fmtMonth(d.before.readout) + " → " + fmtMonth(d.after.readout) + ' <span class="' + c(-d.dRead) + '">' + sgn(d.dRead, 0, " mo") + "</span>" : '<span class="muted">unchanged</span>') + "</span>" +
+          '<span class="num ' + c(d.dVal) + '">' + sgn(d.dVal, 0, " $M") + "</span></div>";
+      });
+    }
+    h += '<div class="diff-row" style="border-top:2px solid var(--line-2);font-weight:500"><span>Portfolio</span><span class="num">E[new approvals] ' + sgn(lastDiff.portfolio.dExp, 2) + "</span><span></span><span class=\"num " + (lastDiff.portfolio.dVal > 0 ? "up" : "down") + '">' + sgn(lastDiff.portfolio.dVal, 0, " $M") + "</span></div>";
+    const dec = runDecision(false);
+    if (dec && lastAccepted.effects.some(function (e) { return e.target === "ADC-TNBC"; })) h += '<div class="note">This item touches the TNBC population decision. Current best strategy: <b>' + dec.best.name + '</b> (<a href="#decision">open workbench</a>).</div>';
+    $("#diff").innerHTML = h;
+  }
+  $("#add-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    const hr = parseFloat($("#f-hr").value), n = parseInt($("#f-ev").value, 10), a0 = parseFloat($("#f-a0").value), target = $("#f-program").value;
+    if (!(hr > 0) || !(n > 0)) return;
+    const id = "U" + (ledger.length + 1);
+    ledger.push({ id: id, date: "2026-12-06", status: "pending", source: $("#f-source").value || "User entry", title: $("#f-source").value + ": " + pname(target) + " HR " + hr + " (" + n + " events)", short: "User entry (HR " + hr + ", " + n + " ev)",
+      effects: [{ target: target, kind: "effect", est: Math.log(hr), se: Math.sqrt(4 / n), a0: a0, note: "HR " + hr + ", " + n + " events, weight " + a0 }] });
+    acceptItem(id);
+  });
+
+  /* ---------- decision workbench ---------- */
+  const DEC_FIELDS = [
+    { k: "priorSdDelta", label: "Interaction prior sd (skepticism about subgroup difference; smaller = more skeptical)", min: 0.05, max: 0.8, step: 0.05, def: 0.20 },
+    { k: "prev", label: "Biomarker-high prevalence", min: 0.2, max: 0.8, step: 0.05, def: 0.45, pct: true },
+    { k: "hrMinus", label: "Observed Ph2 HR in biomarker-low (70 events)", min: 0.6, max: 1.1, step: 0.01, def: 0.92 },
+    { k: "screenRate", label: "Screening capacity, patients per month", min: 20, max: 120, step: 5, def: 60 },
+    { k: "pApprAll", label: "P(approval | positive all-comers trial), from ledger", min: 0.5, max: 1, step: 0.05, def: 0.90, pct: true, ledger: true },
+    { k: "pApprPlus", label: "P(approval | positive biomarker-high trial)", min: 0.5, max: 1, step: 0.05, def: 0.90, pct: true }
+  ];
+  function decisionInputs() {
+    const st = current.programs["ADC-TNBC"];
+    const inp = { prev: 0.45, hrPlus: 0.60, evPlus: 80, hrMinus: 0.92, evMinus: 70, priorHrBar: 0.80, priorSdBar: 0.40, priorSdDelta: 0.20, hrAltAll: 0.75, hrAltPlus: 0.65,
+      medCtrl: st.ops.medCtrl, screenRate: st.ops.acc, fuMin: st.ops.fuMin, pApprAll: st.pApprGivenPos, pApprPlus: 0.90, discount: 0.10, evFuture: 60, waitMonths: 6, nsim: 20000, nOuter: 200 };
+    Object.keys(decisionOverrides).forEach(function (k) { inp[k] = decisionOverrides[k]; });
+    return inp;
+  }
+  let decCache = null;
+  function runDecision(withVoi) {
+    const inp = decisionInputs(); const key = JSON.stringify(inp);
+    if (!decCache || decCache.key !== key) {
+      const res = E.biomarkerStrategies(inp); res.voi = E.valueOfWaiting(inp, res);
+      res.best = res.strategies.slice().sort(function (a, b) { return b.value - a.value; })[0];
+      decCache = { key: key, res: res, inp: inp };
+    }
+    return decCache.res;
+  }
+  function renderDecisionInputs() {
+    const inp = decisionInputs();
+    $("#dec-inputs").innerHTML = "<h3>Assumptions</h3>" + DEC_FIELDS.map(function (f) {
+      const v = inp[f.k];
+      return '<label><span>' + f.label + '</span><span class="v num" id="dv-' + f.k + '">' + (f.pct ? fmtPct(v) : v) + '</span><input type="range" id="di-' + f.k + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + v + '"></label>';
+    }).join("") + '<div class="note">Fixed in this prototype: Ph2 HR 0.60 (80 events) in biomarker-high; prior HR 0.80 (sd 0.40) on the overall effect; control median PFS ' + inp.medCtrl + ' months; 6 months minimum follow-up; all-comers powered for HR 0.75, biomarker-high only for HR 0.65.</div>';
+    DEC_FIELDS.forEach(function (f) {
+      const el = $("#di-" + f.k);
+      el.addEventListener("input", function () { decisionOverrides[f.k] = parseFloat(el.value); $("#dv-" + f.k).textContent = f.pct ? fmtPct(parseFloat(el.value)) : el.value; scheduleDecision(); });
+    });
+  }
+  let decTimer = null;
+  function scheduleDecision() { clearTimeout(decTimer); decTimer = setTimeout(function () { renderDecisionResults(); renderAlerts(); }, 120); }
+  function renderDecisionResults() {
+    const res = runDecision(true), inp = decCache.inp, post = res.post;
+    $("#dec-post").innerHTML = "Posterior HR: high " + Math.exp(post.m[0]).toFixed(2) + ", low " + Math.exp(post.m[1]).toFixed(2) + ", all-comers " + Math.exp(post.mBar).toFixed(2) + " · P(benefit larger in high) " + fmtPct(post.pInteraction);
+    let t = '<thead><tr><th>Strategy</th><th class="r">Events</th><th class="r">Randomized</th><th class="r">Screened</th><th class="r">Readout</th><th class="r">PoS</th><th class="r">P(appr | +)</th><th class="r">Addressable</th><th class="r">Value</th></tr></thead><tbody>';
+    res.strategies.forEach(function (s) {
+      t += '<tr' + (s.key === res.best.key ? ' class="best"' : "") + '><td><b>' + s.key + ". " + s.name + '</b><div class="small muted">' + s.detail + '</div></td><td class="r num">' + s.events + '</td><td class="r num">' + s.randomized + '</td><td class="r num">' + s.screened + '</td><td class="r num">' + s.months.toFixed(1) + ' mo</td><td class="r num">' + fmtPct(s.pos) + '</td><td class="r num">' + fmtPct(s.pAppr) + '</td><td class="r num">' + fmtPct(s.share) + '</td><td class="r num"><b>' + s.value.toFixed(0) + "</b></td></tr>";
+    });
+    $("#dec-table").innerHTML = t + "</tbody>";
+    // bar chart of value
+    const W = 600, L = 170, R = 60, rowH = 34, H = 20 + rowH * 4;
+    const vmax = Math.max.apply(null, res.strategies.map(function (s) { return s.value; })) * 1.1;
+    const x = function (v) { return L + (W - L - R) * v / vmax; };
+    let c = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Risk-adjusted value by strategy">';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) { const v = Math.round(vmax * f / 50) * 50; c += '<line x1="' + x(v) + '" y1="8" x2="' + x(v) + '" y2="' + (H - 14) + '" stroke="var(--grid)"/><text x="' + x(v) + '" y="' + (H - 2) + '" text-anchor="middle" class="num">' + v + "</text>"; });
+    res.strategies.forEach(function (s, i) {
+      const y = 12 + rowH * i;
+      c += '<text x="' + (L - 8) + '" y="' + (y + 14) + '" text-anchor="end" style="fill:var(--ink)">' + s.key + ". " + s.name + "</text>";
+      c += '<rect x="' + x(0) + '" y="' + (y + 3) + '" width="' + (x(s.value) - x(0)) + '" height="16" rx="3" fill="' + (s.key === res.best.key ? "var(--accent)" : "var(--line-2)") + '"/>';
+      c += '<text x="' + (x(s.value) + 6) + '" y="' + (y + 15) + '" class="num" style="fill:var(--ink)">' + s.value.toFixed(0) + ' <tspan style="fill:var(--ink-2)">PoS ' + fmtPct(s.pos) + "</tspan></text>";
+    });
+    c += '<line x1="' + x(0) + '" y1="8" x2="' + x(0) + '" y2="' + (H - 14) + '" stroke="var(--axis)"/></svg>';
+    $("#dec-chart").innerHTML = c;
+    // VOI
+    const v = res.voi;
+    $("#dec-voi").innerHTML = '<div class="facts" style="grid-template-columns:1fr 1fr 1fr"><div>Decide now<b class="num">' + v.valueNow.toFixed(0) + '</b><span class="small">best: ' + (v.bestNow === "A" ? "all-comers" : "biomarker-high only") + "</span></div><div>Wait " + inp.waitMonths + ' months for NSCLC biomarker-low readout (' + inp.evFuture + ' events)<b class="num">' + v.valueWait.toFixed(0) + '</b></div><div>Net value of waiting<b class="num ' + (v.net >= 0 ? "up" : "down") + '">' + sgn(v.net, 0) + "</b></div></div>" +
+      '<div class="note">' + (v.net < 0 ? "The readout would change the all-comers vs restricted choice in " + fmtPct(v.pSwitch) + " of simulated outcomes, not enough to pay for the delay. Start now; adaptive enrichment captures most of the option value inside the trial." : "The readout changes the choice in " + fmtPct(v.pSwitch) + " of simulated outcomes; waiting is worth the delay under these assumptions.") + " Compared over strategies A and B only; preposterior simulation with 200 outer draws.</div>";
+    // sensitivity
+    const sds = [0.1, 0.2, 0.4, 0.8];
+    let srows = "";
+    sds.forEach(function (sd) {
+      const i2 = Object.assign({}, inp, { priorSdDelta: sd, nsim: 8000, seed: 3 });
+      const rr = E.biomarkerStrategies(i2);
+      const A = rr.strategies[0], B = rr.strategies[1], best = rr.strategies.slice().sort(function (a, b) { return b.value - a.value; })[0];
+      srows += '<tr' + (Math.abs(sd - inp.priorSdDelta) < 0.001 ? ' class="best"' : "") + '><td class="num">' + sd.toFixed(2) + '</td><td class="r num">' + Math.exp(rr.post.m[0]).toFixed(2) + " / " + Math.exp(rr.post.m[1]).toFixed(2) + '</td><td class="r num">' + fmtPct(A.pos) + '</td><td class="r num">' + fmtPct(B.pos) + '</td><td class="r">' + best.key + "</td></tr>";
+    });
+    $("#dec-sens").innerHTML = '<table><thead><tr><th>sd(δ)</th><th class="r">HR high / low</th><th class="r">PoS all-comers</th><th class="r">PoS high only</th><th class="r">Best</th></tr></thead><tbody>' + srows + "</tbody></table><div class=\"note\">Less skepticism (larger sd) pulls the subgroup estimates apart and favors the restricted design on PoS; value still depends on addressable share and the label risk.</div>";
+  }
+
+  /* ---------- tooltip, routing, render ---------- */
+  function showTip(ev, html) { const t = $("#tooltip"); t.innerHTML = html; t.style.display = "block"; const x = Math.min(ev.clientX + 14, window.innerWidth - 300), y = Math.min(ev.clientY + 14, window.innerHeight - 90); t.style.left = x + "px"; t.style.top = y + "px"; }
+  function hideTip() { $("#tooltip").style.display = "none"; }
+  function route() {
+    const h = (location.hash || "#portfolio").slice(1); const v = ["portfolio", "evidence", "decision"].indexOf(h) >= 0 ? h : "portfolio";
+    document.querySelectorAll(".view").forEach(function (s) { s.classList.toggle("active", s.id === "view-" + v); });
+    document.querySelectorAll("nav a").forEach(function (a) { a.classList.toggle("active", a.dataset.view === v); });
+    if (v === "decision") renderDecisionResults();
+  }
+  window.addEventListener("hashchange", route);
+  function renderAll() {
+    renderHeader(); renderKpis(); renderMap(); renderTimeline(); renderLedger(); renderDiff(); renderDecisionInputs(); renderAlerts();
+    $("#f-program").innerHTML = PORTFOLIO.programs.filter(function (p) { return p.status !== "approved"; }).map(function (p) { return '<option value="' + p.id + '">' + pname(p.id) + "</option>"; }).join("");
+    if ((location.hash || "#portfolio") === "#decision") renderDecisionResults();
+  }
+  $("#btn-reset").addEventListener("click", function () { decCache = null; init(); });
+  let started = false;
+  window.__cdpStart = function () { if (started) return; started = true; init(); route(); };
+  // Safety net: if the WebAssembly loader below never reports back, start on the JavaScript engine.
+  setTimeout(function () { if (!started) { E.label = "JavaScript engine (wasm loader timed out)"; window.__cdpStart(); } }, 6000);
+})();
+</script>
+<script type="module">
+// Prefer the Rust engine compiled to WebAssembly (rust-engine/, same formulas and RNG as engine.js).
+// Falls back to engine.js if the module or the wasm binary cannot be loaded (for example under a CSP that blocks wasm).
+(async function () {
+  const timeout = function (ms) { return new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timed out after " + ms + " ms")); }, ms); }); };
+  try {
+    const mod = await Promise.race([import("./cdp_engine.js"), timeout(4000)]);
+    await Promise.race([mod.default(), timeout(4000)]);
+    const J = JSON.parse, S = JSON.stringify;
+    window.__cdpUseEngine({
+      computeState: function (portfolio, ledger, opts) { return J(mod.compute_state_json(S(portfolio), S(ledger), S(opts || {}))); },
+      biomarkerStrategies: function (inp) { const r = J(mod.biomarker_strategies_json(S(Object.assign({}, inp, { withVoi: false })))); delete r.voi; return r; },
+      valueOfWaiting: function (inp) { return J(mod.biomarker_strategies_json(S(Object.assign({}, inp, { withVoi: true })))).voi; },
+      readoutMonths: function (D, n, acc, medCtrl, hr, fuMin) { return mod.readout_months_wasm(D, n, acc, medCtrl, hr, fuMin); },
+      assurance: function (m, s, D, alpha) { return mod.assurance_wasm(m, s, D, alpha == null ? 0.025 : alpha); },
+      eventsNeeded: function (hr, alpha, power) { return mod.events_needed_wasm(hr, alpha == null ? 0.025 : alpha, power == null ? 0.9 : power); }
+    }, "Rust engine (WebAssembly)");
+  } catch (e) {
+    console.warn("WebAssembly engine unavailable, using the JavaScript engine:", e);
+    window.__cdpUseEngine({}, "JavaScript engine (wasm unavailable)");
+  }
+  window.__cdpStart();
+})();
+</script>
+</body>
+</html>

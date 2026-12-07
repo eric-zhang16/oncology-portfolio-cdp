@@ -1,0 +1,8 @@
+# Rust build output (rebuild with cargo / wasm-pack; the deployed wasm lives in prototype/)
+rust-engine/target/
+rust-engine/pkg/
+
+# editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
